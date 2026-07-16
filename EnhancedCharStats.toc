@@ -1,0 +1,31 @@
+## Interface: 30300
+## Author: Siku @ Sentinels US
+## Version: 2.0.0
+## SavedVariables: EnhancedCharStatsDB
+## OptionalDeps: Ace3, LibStatLogic-1.1, LibAboutPanel, UTF8, DragonUI_NewEra
+
+## Title: Enhanced Characters Statistics
+## Notes: Enhance the Character Sheet tooltips to display more information.
+## Title-enUS: Enhanced Characters Statistics
+## Notes-enUS: Enhance the Character Sheet tooltips to display more information.
+
+## X-Category: Interface Enhancements 
+## X-Credits: Shadowsongs, Stickin, Whitetooth
+## X-Localizations: enUS, zhCN, zhTW, deDE, frFR
+## X-Website: http://wow.curseforge.com/projects/enhancedcharstats/
+## X-License: GNU General Public License version 3 (GPLv3)
+
+UTF8\utf8data.lua
+UTF8\utf8.lua
+
+#@no-lib-strip@
+embeds.xml
+#@end-no-lib-strip@
+locales.xml
+
+EnhancedCharStats.lua
+ECSConfig.lua
+ECS_Stats.lua
+ECS_Hit.lua
+ECS_Crit.lua
+ECS_DragonUI.lua

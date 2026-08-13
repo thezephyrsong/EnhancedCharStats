@@ -90,6 +90,8 @@ function ecs_Crit:UnzipTable(table)
 				if case.glyph then currSpell[name].glyph = case.glyph end
 				if case.rjump then currSpell[name].rjump = case.rjump end
 				if case.setbonus then currSpell[name].setbonus = case.setbonus end
+				if case.dynamic then currSpell[name].dynamic = case.dynamic end
+				if case.matchIndex then currSpell[name].matchIndex = case.matchIndex end
 				--Transfer table data
 				if case.rank and type(case.rank) ~= "table" then currSpell[name].rank = case.rank
 				elseif case.rank then
@@ -120,31 +122,41 @@ end
 --------------------
 -- Crit DataTables --
 --------------------
+-- NOTE: talent entries use ["dynamic"] = true, which reads the % bonus
+-- straight off the talent's own tooltip (see ecs:GetTalentTooltipPercent in
+-- EnhancedCharStats.lua) instead of a hardcoded ["rank"]/["rjump"] value.
+-- This mirrors HitDataTable in ECS_Hit.lua and keeps these working if a
+-- patch or private server changes the underlying talent values.
+-- Only talent-tab entries (tab+num) can do this; setbonus/buff/glyph
+-- entries have no talent tooltip to scan and keep their static ["rank"].
+-- A few talents list more than one % in their tooltip (e.g. one number per
+-- affected ability) - those use ["matchIndex"] to pick which number to
+-- read and are flagged below; verify the tooltip order in-game.
 
 if (pClass == "DEATHKNIGHT") then
 	CompactTable = {
 		["Subversion"] = {
 			["tab"] = 1,
 			["num"] = 2,
-			["rjump"] = 3,
+			["dynamic"] = true,
 			["affects"] = { "Blood Strike", "Heart Strike", "Obliterate", "Scourge Strike", },
 		},
 		["Improved Death Strike"] = {
 			["tab"] = 1,
 			["num"] = 21,
-			["rjump"] = 3,
+			["dynamic"] = true,
 			["affects"] = { "Death Strike", },
 		},
 		["Rime"] = {
 			["tab"] = 2,
 			["num"] = 18,
-			["rjump"] = 5,
+			["dynamic"] = true,
 			["affects"] = { "Icy Touch", "Obliterate", },
 		},
 		["Vicious Strikes"] = {
 			["tab"] = 3,
 			["num"] = 1,
-			["rjump"] = 3,
+			["dynamic"] = true,
 			["affects"] = { "Plague Strike", "Scourge Strike", },
 		},
 		["Tier7 Melee 2Set"] = {
@@ -187,19 +199,19 @@ if (pClass == "DRUID") then
 		["Nature's Majesty"] = {
 			["tab"] = 1,
 			["num"] = 4,
-			["rjump"] = 2,
+			["dynamic"] = true,
 			["affects"] = { "Healing Touch", "Nourish", "Starfall", "Starfire", "Wrath", },
 		},
 		["Improved Moonfire"] = {
 			["tab"] = 1,
 			["num"] = 5,
-			["rjump"] = 5,
+			["dynamic"] = true,
 			["affects"] = { "Moonfire", },
 		},
 		["Nature's Bounty"] = {
 			["tab"] = 3,
 			["num"] = 16,
-			["rjump"] = 5,
+			["dynamic"] = true,
 			["affects"] = { "Nourish", "Regrowth", }, 
 		},
 		["Tier7 Caster 4Set"] = {
@@ -291,19 +303,19 @@ if (pClass == "HUNTER") then
 		["Improved Barrage"] = {
 			["tab"] = 2,
 			["num"] = 20,
-			["rjump"] = 4,
+			["dynamic"] = true,
 			["affects"] = { "Aimed Shot", "Multi-Shot", }, 
 		},
 		["Survival Instincts"] = {
 			["tab"] = 3,
 			["num"] = 7,
-			["rjump"] = 2,
+			["dynamic"] = true,
 			["affects"] = { "Arcane Shot", "Explosive Shot", "Kill Shot", "Steady Shot", }, 
 		},
 		["Savage Strikes"] = {
 			["tab"] = 3,
 			["num"] = 3,
-			["rjump"] = 10,
+			["dynamic"] = true,
 			["affects"] = { "Counterattack", "Mongoose Bite", "Raptor Strike",  }, 
 		},
 		["Glyph of Trueshot Aura"] = {
@@ -331,13 +343,13 @@ if (pClass == "MAGE") then
 		["Incineration"] = {
 			["tab"] = 2,
 			["num"] = 2,
-			["rjump"] = 2,
+			["dynamic"] = true,
 			["affects"] = {	"Arcane Blast", "Cone of Cold", "Scorch", "Fire Blast", },
 		},
 		["World In Flames"] = {
 			["tab"] = 2,
 			["num"] = 6, 
-			["rjump"] = 2,
+			["dynamic"] = true,
 			["affects"] = {	
 				"Arcane Explosion", "Blast Wave", "Dragon's Breath", 
 				"Living Bomb", "Blizzard", "Pyroblast", "Flamestrike", 
@@ -346,6 +358,7 @@ if (pClass == "MAGE") then
 		["Improved Scorch"] = {
 			["tab"] = 2,
 			["num"] = 11, 
+			["dynamic"] = true,
 			["affects"] = {	"Fireball", "Frostfire Bolt", "Scorch", },
 		},
 		["Glyph of Frostfire Bolt"] = {
@@ -396,20 +409,20 @@ if (pClass == "PALADIN") then
 		["Santified Light"] = {
 			["tab"] = 1,
 			["num"] = 14,
-			["rjump"] = 2,
+			["dynamic"] = true,
 			["affects"] = { "Holy Light", "Holy Shock", },
 		},
 		["Fanaticism"] = {
 			["tab"] = 3,
 			["num"] = 20, 
-			["rjump"] = 6,
+			["dynamic"] = true,
 			["buffset"] = { 53736, 31801, 20375, 21084, },
 			["affects"] = { "Judgement of Justice", "Judgement of Wisdom", "Judgement of Light", },
 		},
 		["Sanctified Wrath"] = {
 			["tab"] = 3,
 			["num"] = 21, 
-			["rjump"] = 25,
+			["dynamic"] = true,
 			["affects"] = { "Hammer of Wrath", },
 		},
 		["Infusion of Light R1"] = {
@@ -490,7 +503,7 @@ if (pClass == "PRIEST") then
 		["Mind Melt"] = {
 			["tab"] = 3,
 			["num"] = 17,
-			["rjump"] = 3,
+			["dynamic"] = true,
 			["affects"] = { 
 				"Devouring Plague", "Mind Blast", "Mind Flay", 
 				"Mind Sear", "Shadow Word: Pain", "Vampiric Touch",
@@ -548,22 +561,29 @@ end
 
 if (pClass == "ROGUE") then
 	CompactTable = {
+		-- Puncturing Wounds has one tooltip covering both Backstab and
+		-- Mutilate, previously approximated with two different flat
+		-- multipliers (rjump 10 vs 5). The tooltip lists two %s - verify
+		-- in-game which line is Backstab vs Mutilate and swap matchIndex
+		-- if these come out backwards.
 		["Puncturing Wounds Backstab"] = {
 			["tab"] = 1,
 			["num"] = 6, 
-			["rjump"] = 10,
+			["dynamic"] = true,
+			["matchIndex"] = 1,
 			["affects"] = { "Backstab", },
 		},
 		["Puncturing Wounds Mutilate"] = {
 			["tab"] = 1,
 			["num"] = 6, 
-			["rjump"] = 5,
+			["dynamic"] = true,
+			["matchIndex"] = 2,
 			["affects"] = { "Mutilate", },
 		},
 		["Improved Ambush"] = {
 			["tab"] = 3,
 			["num"] = 12, 
-			["rjump"] = 25,
+			["dynamic"] = true,
 			["affects"] = { "Ambush", },
 		},
 		["Remorseless Attacks R1"] = {
@@ -643,12 +663,13 @@ if (pClass == "SHAMAN") then
 		["Call of Thunder"] = {
 			["tab"] = 1,
 			["num"] = 12, 
-			["rank"] = 5,
+			["dynamic"] = true,
 			["affects"] = { "Chain Lightning", "Lightning Bolt", "Thunderstorm", },
 		},
 		["Tidal Mastery"] = {
 			["tab"] = 3,
 			["num"] = 11,
+			["dynamic"] = true,
 			["affects"] = { 
 				"Chain Heal", "Chain Lightning", "Healing Wave", "Lesser Healing Wave",
 				"Lightning Bolt", "Lightning Shield", "Riptide", "Thunderstorm", 
@@ -726,16 +747,24 @@ end
 
 if (pClass == "WARLOCK") then
 	CompactTable = {
+		-- NOTE: "Malediction" and "Devastation" are two different named
+		-- talents that were mistakenly both pointed at tab 3 / num 14 -
+		-- that's the same talent slot, so this pair should be treated the
+		-- same way as Rogue's Puncturing Wounds if both really share one
+		-- tooltip. Left as separate dynamic reads with matchIndex 1/2
+		-- pending in-game verification of the actual talent positions.
 		["Malediction"] = {
 			["tab"] = 3,
 			["num"] = 14, 
-			["rjump"] = 3,
+			["dynamic"] = true,
+			["matchIndex"] = 1,
 			["affects"] = { "Corruption", "Unstable Affliction", },
 		},
 		["Devastation"] = {
 			["tab"] = 3,
 			["num"] = 14, 
-			["rank"] = 5,
+			["dynamic"] = true,
+			["matchIndex"] = 2,
 			["affects"] = { 
 				"Chaos Bolt", "Conflagrate", "Immolate", "Incinerate", "Rain of Fire", 
 				"Searing Pain", "Shadow Bolt", "Shadowburn", "Shadowflame", "Shadowfury", 
@@ -744,18 +773,19 @@ if (pClass == "WARLOCK") then
 		["Fire and Brimstone"] = {
 			["tab"] = 3,
 			["num"] = 25, 
-			["rjump"] = 5,
+			["dynamic"] = true,
 			["affects"] = { "Conflagrate", },
 		},
 		["Improved Searing Pain"] = {
 			["tab"] = 3,
 			["num"] = 11,
-			["rank"] = { 4, 7, 10, },
+			["dynamic"] = true,
 			["affects"] = { "Searing Pain", },
 		},
 		["Improved Corruption"] = {
 			["tab"] = 1,
 			["num"] = 3,
+			["dynamic"] = true,
 			["affects"] = { "Seed of Corruption", },
 		},
 		["Glyph of Shadowburn"] = {
@@ -816,28 +846,32 @@ if (pClass == "WARLOCK") then
 end
 if (pClass == "WARRIOR") then
 	CompactTable = {
-		["Critical Block"] = {
+		-- NOTE: the two entries below were both previously named "Critical
+		-- Block", which is an illegal duplicate Lua table key - the first
+		-- (Overpower) one was being silently discarded at load, so Overpower
+		-- never actually got its crit bonus applied. Renamed to fix that.
+		["Critical Block (Overpower)"] = {
 			["tab"] = 1,
 			["num"] = 7,
-			["rjump"] = 25,
+			["dynamic"] = true,
 			["affects"] = { "Overpower" }, 
 		},
 		["Incite"] = {
 			["tab"] = 3,
 			["num"] = 4, 
-			["rjump"] = 5,
+			["dynamic"] = true,
 			["affects"] = { "Cleave", "Heroic Strike", "Thunder Clap", },
 		},
-		["Critical Block"] = {
+		["Critical Block (Shield Slam)"] = {
 			["tab"] = 3,
 			["num"] = 24,
-			["rjump"] = 5,
+			["dynamic"] = true,
 			["affects"] = { "Shield Slam" }, 
 		},
 		["Sword and Board"] = {
 			["tab"] = 3,
 			["num"] = 25,
-			["rjump"] = 5,
+			["dynamic"] = true,
 			["affects"] = { "Devastate" }, 
 		},
 		["Melee Tier8 4Set"] = {
